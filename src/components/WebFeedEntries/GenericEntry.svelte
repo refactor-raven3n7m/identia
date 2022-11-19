@@ -1,44 +1,47 @@
 <script lang="ts">
   import GenericMediaComponent from "./GenericMedia.svelte";
+  import TimeagoComponent from "../Timeago.svelte";
   import linkifyHtml from "linkify-html";
   import type { WebFeedEntry } from "../../types";
-  import { ExpandableTile } from "carbon-components-svelte";
+  import { ExpandableTile, Link } from "carbon-components-svelte";
   import { stripHtml } from "string-strip-html";
 
   export let entry: WebFeedEntry;
-  let deleting: boolean = false;
 
   let stripOpts = {
     onlyStripTags: ["script", "style", "xml", "sandbox"],
     stripTogetherWithTheirContents: ["script", "style", "xml", "sandbox"],
   };
 
-  // let possibleBodies = [entry.content, entry.description, entry.summary];
   let possibleBodies = [entry.content, entry.summary];
-  let longestBody: string = possibleBodies.reduce(
+  let body: string = possibleBodies.reduce(
     (savedText, text) => (text.length > savedText.length ? text : savedText),
     ""
   );
-  longestBody = stripHtml(longestBody, stripOpts).result;
-  longestBody = linkifyHtml(longestBody, { target: "_blank" });
-  longestBody = longestBody.replace(/\r\n?/g, "\n");
-  longestBody = longestBody.replace(/\n+/g, "<br>");
-  longestBody = longestBody.replaceAll("<br />", "<br>");
-  let first_br = longestBody.indexOf("<br>");
+  body = stripHtml(body, stripOpts).result;
+  body = linkifyHtml(body, { target: "_blank" });
+  body = body.replace(/\r\n?/g, "\n");
+  body = body.replace(/\n+/g, "<br>");
+  body = body.replaceAll("<br />", "<br>");
+  let first_br = body.indexOf("<br>");
 </script>
 
-<div>
-  <br />
-  {#if entry.media.length > 0}
-    <GenericMediaComponent {entry} />
-  {/if}
-  <br />
-  <ExpandableTile tileExpandedLabel="Show less" tileCollapsedLabel="Show more">
-    <div slot="above">
-      {@html longestBody.slice(0, first_br)}
-    </div>
-    <div slot="below">
-      {@html longestBody.slice(first_br, longestBody.length)}
-    </div>
-  </ExpandableTile>
-</div>
+<Link size="lg" target="_blank" href={entry.publisher}>
+  {entry.display_name}
+</Link> - <TimeagoComponent timestamp={entry.timestamp} />
+<br />
+<Link size="lg" target="_blank" href={entry.publisher}>
+  {entry.title}
+</Link>
+<br />
+{#if entry.media.length > 0}
+  <GenericMediaComponent {entry} />
+{/if}
+<ExpandableTile tileExpandedLabel="Show less" tileCollapsedLabel="Show more">
+  <div slot="above">
+    {@html body.slice(0, first_br)}
+  </div>
+  <div slot="below">
+    {@html body.slice(first_br, body.length)}
+  </div>
+</ExpandableTile>
